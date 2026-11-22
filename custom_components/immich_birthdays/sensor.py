@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -16,10 +16,12 @@ from .const import (
     ATTR_BIRTH_DATE,
     ATTR_DAYS_UNTIL,
     ATTR_IS_FAVORITE,
+    ATTR_IS_NEXT,
     ATTR_IS_TODAY,
     ATTR_NEXT_AGE,
     ATTR_NEXT_BIRTHDAY,
     ATTR_PERSON_ID,
+    ATTR_SAME_DAY_COUNT,
     ATTR_TODAY_BIRTHDAYS,
     ATTR_UPCOMING_BIRTHDAYS,
     DOMAIN,
@@ -39,6 +41,7 @@ async def async_setup_entry(
 
     entities: list[SensorEntity] = [
         ImmichNextBirthdaysSensor(coordinator, entry),
+        ImmichNextBirthdayCountSensor(coordinator, entry),
     ]
 
     for person in coordinator.data:
@@ -164,18 +167,23 @@ class ImmichNextBirthdaysSensor(CoordinatorEntity[ImmichBirthdaysCoordinator], S
         if not self.coordinator.data:
             return "No birthdays"
 
-        today_people = [p.name for p in self.coordinator.data if p.is_today]
-        if today_people:
-            return f"{', '.join(today_people)} (Today! 🎉)"
+        min_days = self.coordinator.data[0].days_until
+        next_people = [p.name for p in self.coordinator.data if p.days_until == min_days]
+        names = ", ".join(next_people)
 
-        first = self.coordinator.data[0]
-        return f"{first.name} ({first.native_value if hasattr(first, 'native_value') else f'in {first.days_until} days'})"
+        if min_days == 0:
+            return f"{names} (Today! 🎉)"
+        if min_days == 1:
+            return f"{names} (in 1 day)"
+        return f"{names} (in {min_days} days)"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return list of upcoming birthdays."""
         upcoming = []
         today = []
+        next_group = []
+        min_days = self.coordinator.data[0].days_until if self.coordinator.data else None
 
         for p in self.coordinator.data:
             info = {
@@ -191,11 +199,57 @@ class ImmichNextBirthdaysSensor(CoordinatorEntity[ImmichBirthdaysCoordinator], S
             upcoming.append(info)
             if p.is_today:
                 today.append(info)
+            if p.days_until == min_days:
+                next_group.append(info)
 
         return {
             ATTR_TODAY_BIRTHDAYS: today,
+            "next_birthdays": next_group,
+            "next_birthday_count": len(next_group),
             ATTR_UPCOMING_BIRTHDAYS: upcoming,
             "total_birthdays": len(upcoming),
+        }
+
+
+class ImmichNextBirthdayCountSensor(CoordinatorEntity[ImmichBirthdaysCoordinator], SensorEntity):
+    """Sensor reporting how many people share the next upcoming birthday date."""
+
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:account-group"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(
+        self,
+        coordinator: ImmichBirthdaysCoordinator,
+        entry: ConfigEntry,
+    ) -> None:
+        """Initialize the next birthday count sensor."""
+        super().__init__(coordinator)
+        self._attr_name = "Next Birthday Count"
+        self._attr_unique_id = f"{entry.entry_id}_next_birthday_count"
+
+    def _next_people(self) -> list[ImmichPerson]:
+        """Return all people sharing the earliest upcoming birthday date."""
+        if not self.coordinator.data:
+            return []
+        min_days = self.coordinator.data[0].days_until
+        return [p for p in self.coordinator.data if p.days_until == min_days]
+
+    @property
+    def native_value(self) -> int:
+        """Return count of people sharing the next upcoming birthday."""
+        return len(self._next_people())
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return details about the tied next birthday group."""
+        people = self._next_people()
+        if not people:
+            return {"days_until": None, "is_today": False, "names": []}
+        return {
+            ATTR_DAYS_UNTIL: people[0].days_until,
+            ATTR_IS_TODAY: people[0].is_today,
+            "names": [p.name for p in people],
         }
 
 
@@ -264,6 +318,11 @@ class ImmichUpcomingBirthdaySensor(CoordinatorEntity[ImmichBirthdaysCoordinator]
         if not person:
             return {"rank": self.rank}
 
+        min_days = self.coordinator.data[0].days_until
+        same_day_count = sum(
+            1 for p in self.coordinator.data if p.days_until == person.days_until
+        )
+
         return {
             "rank": self.rank,
             ATTR_PERSON_ID: person.id,
@@ -274,6 +333,8 @@ class ImmichUpcomingBirthdaySensor(CoordinatorEntity[ImmichBirthdaysCoordinator]
             ATTR_AGE: person.current_age,
             ATTR_NEXT_AGE: person.turning_age,
             ATTR_IS_TODAY: person.is_today,
+            ATTR_IS_NEXT: person.days_until == min_days,
+            ATTR_SAME_DAY_COUNT: same_day_count,
             ATTR_IS_FAVORITE: person.is_favorite,
             "entity_picture": person.thumbnail_url,
         }

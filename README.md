@@ -10,13 +10,14 @@ A lightweight Home Assistant custom integration that retrieves birthdays and fac
 - **Face Avatars**: Exposes each person's cropped face thumbnail as `entity_picture` (via an authenticated local proxy view), without exposing your Immich API key to browser clients.
 - **Dynamic Rank Sensors** (`sensor.upcoming_birthday_1` to `sensor.upcoming_birthday_10`):
   - Chronological slots that automatically represent whoever has the 1st, 2nd, 3rd... upcoming birthday.
-  - Dynamically updates name, avatar, age, and countdown — **no need to explicitly list or hardcode individual people** in your dashboards!
-- **Aggregate Sensor** (`sensor.next_birthdays`):
-  - Returns a sorted list of all upcoming birthdays and who is celebrating today in sensor attributes.
+  - Dynamically updates name, avatar, age, countdown, and same-day metadata (`is_next`, `same_day_count`) — **no need to explicitly list or hardcode individual people** in your dashboards!
+- **Aggregate Sensors** (`sensor.next_birthdays`, `sensor.next_birthday_count`):
+  - `sensor.next_birthdays`: Summarizes everyone sharing the next upcoming birthday (including same-day ties!) and exposes full lists in attributes.
+  - `sensor.next_birthday_count`: Reports how many people share the next upcoming birthday date (e.g. `2` when two people share a birthday), making conditional multi-hero dashboard layouts effortless.
 - **Dedicated Sensor per Person**:
   - Individual sensors for each person (`sensor.<name>_birthday`) if you prefer pinning specific individuals.
 - **Calendar Entity** (`calendar.birthdays`):
-  - Full-day annual recurring events with turning age in the summary.
+  - Full-day annual recurring events with turning age in the summary (combines same-day ties in the active state).
 - **Bubble Card Friendly**: Designed specifically to look stunning on [Bubble Card](https://github.com/Clooos/Bubble-Card) buttons with conditional highlights for birthdays happening today!
 
 ---
@@ -95,6 +96,26 @@ styles: |
     }
   ` : ''}
 ```
+
+### Highlighting Multiple Same-Day Birthdays
+
+When two or more people share the next birthday date, you can conditionally promote `sensor.upcoming_birthday_2` (and `_3`) to match your featured hero card using native Home Assistant `visibility` conditions with `sensor.next_birthday_count`:
+
+```yaml
+# Featured hero card for a tied 2nd birthday
+type: custom:bubble-card
+card_type: button
+entity: sensor.upcoming_birthday_2
+button_type: state
+show_state: true
+show_name: true
+visibility:
+  - condition: numeric_state
+    entity: sensor.next_birthday_count
+    above: 1
+```
+
+In your grid below, hide `sensor.upcoming_birthday_2` when `above: 1` (using `below: 2`) and conditionally reveal `sensor.upcoming_birthday_6` when `above: 1` to keep a balanced 2×2 layout.
 
 ### Horizontal Stack of Next Upcoming Birthdays
 

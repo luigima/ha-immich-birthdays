@@ -45,21 +45,38 @@ class ImmichBirthdayCalendar(CoordinatorEntity[ImmichBirthdaysCoordinator], Cale
 
     @property
     def event(self) -> CalendarEvent | None:
-        """Return the next upcoming birthday event."""
+        """Return the next upcoming birthday event (combining same-day ties)."""
         if not self.coordinator.data:
             return None
 
         # Coordinator is already sorted by days_until ascending
-        next_person: ImmichPerson = self.coordinator.data[0]
-        start_dt = datetime.combine(next_person.next_birthday, datetime.min.time())
+        first_person: ImmichPerson = self.coordinator.data[0]
+        next_people = [
+            p for p in self.coordinator.data if p.days_until == first_person.days_until
+        ]
+        start_dt = datetime.combine(first_person.next_birthday, datetime.min.time())
         end_dt = start_dt + timedelta(days=1)
 
+        if len(next_people) == 1:
+            summary = f"{first_person.name} ({first_person.turning_age})"
+            description = (
+                f"Born: {first_person.birth_date} (turns {first_person.turning_age})"
+            )
+            uid = f"immich_bday_{first_person.id}_{first_person.next_birthday.year}"
+        else:
+            summary = ", ".join(f"{p.name} ({p.turning_age})" for p in next_people)
+            description = "\n".join(
+                f"{p.name}: Born {p.birth_date} (turns {p.turning_age})"
+                for p in next_people
+            )
+            uid = f"immich_bday_{first_person.next_birthday.isoformat()}"
+
         return CalendarEvent(
-            summary=f"{next_person.name} ({next_person.turning_age})",
+            summary=summary,
             start=start_dt.date(),
             end=end_dt.date(),
-            description=f"Born: {next_person.birth_date} (turns {next_person.turning_age})",
-            uid=f"immich_bday_{next_person.id}_{next_person.next_birthday.year}",
+            description=description,
+            uid=uid,
         )
 
     async def async_get_events(
