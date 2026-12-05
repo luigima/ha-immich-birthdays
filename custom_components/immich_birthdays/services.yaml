@@ -1,0 +1,3 @@
+send_test_notification:
+  name: Send test birthday notification
+  description: Send a test birthday notification with a person's photo to all installed Home Assistant Companion Apps.

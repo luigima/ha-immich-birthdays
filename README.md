@@ -18,6 +18,10 @@ A lightweight Home Assistant custom integration that retrieves birthdays and fac
   - Individual sensors for each person (`sensor.<name>_birthday`) if you prefer pinning specific individuals.
 - **Calendar Entity** (`calendar.birthdays`):
   - Full-day annual recurring events with turning age in the summary (combines same-day ties in the active state).
+- **Daily Push Notifications** (optional):
+  - Automatically notifies all installed Home Assistant Companion Apps (all users/devices) at a configurable time of day when someone has a birthday.
+  - Sends one notification per birthday person with their cropped Immich face photo attached.
+  - Localized in English and German based on your Home Assistant language setting, with an `immich_birthdays.send_test_notification` action for easy testing.
 - **Bubble Card Friendly**: Designed specifically to look stunning on [Bubble Card](https://github.com/Clooos/Bubble-Card) buttons with conditional highlights for birthdays happening today!
 
 ---
@@ -45,7 +49,9 @@ A lightweight Home Assistant custom integration that retrieves birthdays and fac
            ├── const.py
            ├── coordinator.py
            ├── manifest.json
+           ├── notifications.py
            ├── sensor.py
+           ├── services.yaml
            ├── strings.json
            ├── view.py
            └── translations/
@@ -64,9 +70,17 @@ A lightweight Home Assistant custom integration that retrieves birthdays and fac
 4. Click **Submit**. All people with birthdays will automatically populate as entities!
 
 ### 🔧 Options & Reconfigure
-You can update your Immich server URL, API key, and SSL settings at any time:
-- Click **Configure** on the integration card to adjust your options.
+You can update your Immich server URL, API key, SSL settings, and daily notification preferences at any time:
+- Click **Configure** on the integration card to adjust your connection or notification options (enable/disable daily notifications and set the time of day).
 - Or use Home Assistant's native **Reconfigure** flow if your server URL changes or connection fails.
+
+### 🔔 Daily Birthday Notifications
+When **Enable daily birthday notifications** is turned on in the integration options:
+- At the configured **Notification time** each day, every installed Home Assistant Companion App (`notify.mobile_app_*`) receives a push notification for each person whose birthday is today, including their face thumbnail from Immich.
+- If multiple people share a birthday, each person gets their own notification with their photo.
+- Notification text automatically uses **German** or **English** matching your Home Assistant language setting.
+- You can test notifications anytime via **Developer Tools → Actions** → `immich_birthdays.send_test_notification`.
+- *Note:* Your phone must be able to reach your Home Assistant instance when the notification arrives (local network, VPN, Nabu Casa, or external URL) to display the attached photo.
 
 ---
 

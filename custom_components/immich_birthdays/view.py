@@ -37,9 +37,15 @@ class ImmichThumbnailView(HomeAssistantView):
         if not coordinators:
             return web.Response(status=404, text="Immich integration not loaded")
 
+        clean_person_id = person_id
+        for suffix in (".jpg", ".jpeg", ".JPG", ".JPEG"):
+            if clean_person_id.endswith(suffix):
+                clean_person_id = clean_person_id[: -len(suffix)]
+                break
+
         # Try each coordinator to locate the thumbnail
         for coordinator in coordinators:
-            image_bytes = await coordinator.async_get_thumbnail(person_id)
+            image_bytes = await coordinator.async_get_thumbnail(clean_person_id)
             if image_bytes:
                 return web.Response(
                     body=image_bytes,

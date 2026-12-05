@@ -5,9 +5,15 @@ DOMAIN = "immich_birthdays"
 CONF_HOST = "host"
 CONF_API_KEY = "api_key"
 CONF_SSL_VERIFY = "ssl_verify"
+CONF_NOTIFY_ENABLED = "notify_enabled"
+CONF_NOTIFY_TIME = "notify_time"
 
 DEFAULT_NAME = "Immich Birthdays"
 DEFAULT_SCAN_INTERVAL = 3600  # Poll every 1 hour
+DEFAULT_NOTIFY_ENABLED = False
+DEFAULT_NOTIFY_TIME = "09:00:00"
+
+SERVICE_SEND_TEST_NOTIFICATION = "send_test_notification"
 
 ATTR_DAYS_UNTIL = "days_until"
 ATTR_AGE = "age"

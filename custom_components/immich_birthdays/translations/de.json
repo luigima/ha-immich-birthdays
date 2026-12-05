@@ -3,11 +3,17 @@
     "step": {
       "user": {
         "title": "Mit Immich verbinden",
-        "description": "Gib deine Immich-Server-URL und deinen API-Schlüssel ein.",
+        "description": "Gib deine Immich-Server-URL, deinen API-Schlüssel und optionale Einstellungen für tägliche Geburtstagsbenachrichtigungen ein.",
         "data": {
           "host": "Immich Server-URL",
           "api_key": "API-Schlüssel",
-          "ssl_verify": "SSL-Zertifikat prüfen"
+          "ssl_verify": "SSL-Zertifikat prüfen",
+          "notify_enabled": "Tägliche Geburtstagsbenachrichtigungen aktivieren",
+          "notify_time": "Uhrzeit der Benachrichtigung"
+        },
+        "data_description": {
+          "notify_enabled": "Sendet täglich eine Push-Benachrichtigung mit dem Foto der Person an alle installierten Home Assistant Companion Apps, wenn jemand Geburtstag hat.",
+          "notify_time": "Uhrzeit, zu der die Geburtstagsbenachrichtigungen gesendet werden sollen."
         }
       },
       "reconfigure": {
@@ -34,11 +40,17 @@
     "step": {
       "init": {
         "title": "Immich Geburtstage Optionen",
-        "description": "Aktualisiere deine Immich-Verbindungseinstellungen.",
+        "description": "Aktualisiere deine Immich-Verbindungs- und Benachrichtigungseinstellungen.",
         "data": {
           "host": "Immich Server-URL",
           "api_key": "API-Schlüssel",
-          "ssl_verify": "SSL-Zertifikat prüfen"
+          "ssl_verify": "SSL-Zertifikat prüfen",
+          "notify_enabled": "Tägliche Geburtstagsbenachrichtigungen aktivieren",
+          "notify_time": "Uhrzeit der Benachrichtigung"
+        },
+        "data_description": {
+          "notify_enabled": "Sendet täglich eine Push-Benachrichtigung mit dem Foto der Person an alle installierten Home Assistant Companion Apps, wenn jemand Geburtstag hat.",
+          "notify_time": "Uhrzeit, zu der die Geburtstagsbenachrichtigungen gesendet werden sollen."
         }
       }
     },
@@ -46,6 +58,12 @@
       "cannot_connect": "Verbindung zu Immich fehlgeschlagen. Bitte URL und Netzwerk prüfen.",
       "invalid_auth": "Ungültiger API-Schlüssel.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+    }
+  },
+  "services": {
+    "send_test_notification": {
+      "name": "Test-Geburtstagsbenachrichtigung senden",
+      "description": "Sendet eine Test-Geburtstagsbenachrichtigung mit dem Foto einer Person an alle installierten Home Assistant Companion Apps."
     }
   }
 }

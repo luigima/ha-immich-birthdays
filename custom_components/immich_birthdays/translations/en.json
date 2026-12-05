@@ -3,11 +3,17 @@
     "step": {
       "user": {
         "title": "Connect to Immich",
-        "description": "Enter your Immich server details and API key.",
+        "description": "Enter your Immich server details, API key, and optional daily birthday notification settings.",
         "data": {
           "host": "Immich Server URL",
           "api_key": "API Key",
-          "ssl_verify": "Verify SSL Certificate"
+          "ssl_verify": "Verify SSL Certificate",
+          "notify_enabled": "Enable daily birthday notifications",
+          "notify_time": "Notification time"
+        },
+        "data_description": {
+          "notify_enabled": "Send a daily push notification with the person's photo to all installed Home Assistant Companion Apps when someone has a birthday.",
+          "notify_time": "Time of day to send birthday notifications."
         }
       },
       "reconfigure": {
@@ -34,11 +40,17 @@
     "step": {
       "init": {
         "title": "Immich Birthdays Options",
-        "description": "Update your Immich connection settings.",
+        "description": "Update your Immich connection and daily birthday notification settings.",
         "data": {
           "host": "Immich Server URL",
           "api_key": "API Key",
-          "ssl_verify": "Verify SSL Certificate"
+          "ssl_verify": "Verify SSL Certificate",
+          "notify_enabled": "Enable daily birthday notifications",
+          "notify_time": "Notification time"
+        },
+        "data_description": {
+          "notify_enabled": "Send a daily push notification with the person's photo to all installed Home Assistant Companion Apps when someone has a birthday.",
+          "notify_time": "Time of day to send birthday notifications."
         }
       }
     },
@@ -46,6 +58,12 @@
       "cannot_connect": "Failed to connect to Immich. Please check the URL and network.",
       "invalid_auth": "Invalid API key.",
       "unknown": "An unexpected error occurred."
+    }
+  },
+  "services": {
+    "send_test_notification": {
+      "name": "Send test birthday notification",
+      "description": "Send a test birthday notification with a person's photo to all installed Home Assistant Companion Apps."
     }
   }
 }

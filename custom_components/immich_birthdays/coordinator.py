@@ -174,6 +174,6 @@ class ImmichBirthdaysCoordinator(DataUpdateCoordinator[list[ImmichPerson]]):
                     resp.status,
                 )
         except Exception as err:
-            _LOGGER.warning("Error fetching thumbnail for person %s: %err", person_id, err)
+            _LOGGER.warning("Error fetching thumbnail for person %s: %s", person_id, err)
 
         return None
